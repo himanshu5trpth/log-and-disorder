@@ -1,0 +1,9 @@
+2026-12-08T00:01:03.110Z - settlement-worker - INFO - trace_id=trace-404-midnight req_id=req-404 Connecting to postgres://billing:SuperSecretDb99@db.internal:5432/prod
+2026-12-08T00:01:03.240Z - settlement-worker - ERROR - trace_id=trace-404-midnight req_id=req-404 Unhandled exception while settling checkout
+Traceback (most recent call last):
+  File "/srv/app/service_handler.py", line 15, in process_settlement
+    currency = normalize_currency(payload)
+  File "/srv/app/service_handler.py", line 10, in normalize_currency
+    return str(payload["settlement_currency"]).upper()
+KeyError: 'settlement_currency'
+2026-12-08T00:01:03.900Z - settlement-worker - WARNING - trace_id=trace-200-healthy req_id=req-200 Cache warm completed in 11ms

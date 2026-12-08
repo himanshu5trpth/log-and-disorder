@@ -1,0 +1,18 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "log-and-disorder-marketplace",
+  "owner": {
+    "name": "Himanshu Tripathi"
+  },
+  "metadata": {
+    "description": "Install Log and Disorder (/logcase) directly from GitHub.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "log-and-disorder",
+      "source": "./",
+      "description": "Correlate interleaved JSONL, OpenTelemetry, syslog/uvicorn/nginx logs, and Python tracebacks without mixing requests, flag clock uncertainty, scrub secrets locally, and rank root causes ahead of 502 cascades."
+    }
+  ]
+}

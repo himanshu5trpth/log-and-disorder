@@ -1,0 +1,18 @@
+{
+  "name": "log-and-disorder",
+  "displayName": "Log and Disorder",
+  "version": "0.1.0",
+  "description": "Correlate interleaved JSONL, OpenTelemetry records, syslog/uvicorn/nginx logs, and Python tracebacks without mixing requests, flag timezone uncertainty, scrub secrets locally, and rank root causes ahead of 502 cascades.",
+  "author": {
+    "name": "Himanshu Tripathi"
+  },
+  "homepage": "https://github.com/himanshu5trpth/log-and-disorder",
+  "repository": "https://github.com/himanshu5trpth/log-and-disorder",
+  "license": "MIT",
+  "logo": "assets/logo.png",
+  "suggestedPrompts": [
+    "Run /logcase demo to investigate the bundled midnight-cascade logs and open the HTML Incident Caseboard",
+    "Isolate trace req-404 across gateway, worker, and OpenTelemetry logs without mixing unrelated traffic",
+    "Scrub leaked Bearer tokens, database passwords, and emails locally and rank the first-domino root cause"
+  ]
+}

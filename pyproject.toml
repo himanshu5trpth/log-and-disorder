@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "log-and-disorder"
+version = "0.1.0"
+description = "Deadpan incident forensics CLI and skill correlating logs, OpenTelemetry records, and tracebacks with strict clock-uncertainty discipline and local secret redaction."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [{ name = "Himanshu Tripathi" }]
+keywords = ["log-analysis", "incident-response", "opentelemetry", "pii-redaction", "root-cause-analysis", "ai-agent-skill"]
+
+[project.urls]
+Homepage = "https://github.com/himanshu5trpth/log-and-disorder"
+Repository = "https://github.com/himanshu5trpth/log-and-disorder"
+Issues = "https://github.com/himanshu5trpth/log-and-disorder/issues"
+
+[project.scripts]
+logcase = "logcase:main"
+
+[tool.setuptools]
+package-dir = { "" = "log-and-disorder/scripts" }
+py-modules = ["logcase"]
+packages = ["engine"]

@@ -1,0 +1,13 @@
+{
+  "name": "log-and-disorder-marketplace",
+  "owner": {
+    "name": "Himanshu Tripathi"
+  },
+  "plugins": [
+    {
+      "name": "log-and-disorder",
+      "source": "./",
+      "description": "Correlate interleaved JSONL, OpenTelemetry records, syslog/uvicorn/nginx logs, and Python tracebacks without mixing requests, flag timezone uncertainty, scrub secrets locally, and rank root causes ahead of 502 cascades."
+    }
+  ]
+}

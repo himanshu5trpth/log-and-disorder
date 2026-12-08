@@ -1,0 +1,100 @@
+$ logcase --version
+Log and Disorder (logcase) v0.1.0
+
+$ logcase doctor
+=== Log and Disorder (logcase v0.1.0) — Doctor ===
+Overall: [PASS]
+  - python_version             [PASS] 3.11.18
+  - stdlib_only_runtime        [PASS] Zero third-party packages required (json, re, datetime, pathlib, argparse, html).
+  - bundled_midnight_cascade   [PASS] C:\Users\himan\PycharmProjects\Here I make my Skills\log-and-disorder\log-and-disorder\examples\midnight-cascade
+  - skill_manifest             [PASS] C:\Users\himan\PycharmProjects\Here I make my Skills\log-and-disorder\log-and-disorder\skill\SKILL.md
+
+$ logcase demo
+=== Log and Disorder (logcase v0.1.0) — Incident Caseboard ===
+Status:      [FAIL] Incident detected: Connection pool exhaustion: DB pool exhausted (max_connections=20) on postgres://billing:[REDACTED:DB_PASSWORD]@db.int
+Detective:   In the runtime justice system, cascades get loud while the first domino slips out the back.
+Sources:     3 file(s) | lines_read=17
+Events:      12 parsed | 2 swimlane(s)
+Redactions:  6 scrubbed (ips_redacted=False, custom_patterns=0)
+
+Forensic Checks (5-State Taxonomy):
+  - ingestion          [PASS]
+  - timestamps         [WARNING]
+  - correlation        [PASS]
+  - redaction          [PASS]
+  - root_cause         [FAIL]
+  - repo_mapping       [PASS]
+
+Suspect Lineup (3):
+  #1 [ROOT_CAUSE_CANDIDATE] (98%) Connection pool exhaustion: DB pool exhausted (max_connections=20) on postgres://billing:[REDACTED:DB_PASSWORD]@db.int
+     Lane: trace:trace-404-midnight | Service: billing-db | Receipts: C:\Users\himan\PycharmProjects\Here I make my Skills\log-and-disorder\log-and-disorder\examples\midnight-cascade\billing_otel.jsonl:1
+     Why:  Upstream resource exhaustion starved downstream workers before gateway errors surfaced.
+  #2 [ROOT_CAUSE_CANDIDATE] (85%) Unhandled Python exception: KeyError: 'settlement_currency'
+     Lane: trace:trace-404-midnight | Service: settlement-worker | Receipts: C:\Users\himan\PycharmProjects\Here I make my Skills\log-and-disorder\log-and-disorder\examples\midnight-cascade\worker.log:3
+     Why:  Unhandled application exception crashed the worker handler and left traceback receipts.
+     Repo: service_handler.py
+  #3 [DOWNSTREAM_CASCADE] (28%) Downstream 5xx/retry cascade (3x): retrying upstream billing worker attempt 1/2 after upstream reset
+     Lane: trace:trace-404-midnight | Service: api-gateway | Receipts: C:\Users\himan\PycharmProjects\Here I make my Skills\log-and-disorder\log-and-disorder\examples\midnight-cascade\gateway.jsonl:4, C:\Users\himan\PycharmProjects\Here I make my Skills\log-and-disorder\log-and-disorder\examples\midnight-cascade\gateway.jsonl:5, C:\Users\himan\PycharmProjects\Here I make my Skills\log-and-disorder\log-and-disorder\examples\midnight-cascade\billing_otel.jsonl:3
+     Why:  Downstream cascade (3 event(s)) triggered after upstream root fault in trace:trace-404-midnight; do not confuse retry/502 noise with the first domino.
+
+Trace & Request Swimlanes (strictly separated):
+  * trace:trace-200-healthy      events=4   peak=WARNING
+  * trace:trace-404-midnight     events=8   peak=ERROR | clock_flags=MISSING_TZ
+Control Fixture (healthy_run.jsonl): [PASS] All parsed log streams are clean with explicit timestamps.
+
+$ logcase trace req-404 --logs examples/midnight-cascade/ --redact
+=== Log and Disorder (logcase v0.1.0) — Incident Caseboard ===
+Status:      [FAIL] Incident detected: Connection pool exhaustion: DB pool exhausted (max_connections=20) on postgres://billing:[REDACTED:DB_PASSWORD]@db.int
+Detective:   In the runtime justice system, cascades get loud while the first domino slips out the back.
+Sources:     4 file(s) | lines_read=20
+Events:      8 parsed | 1 swimlane(s)
+Redactions:  6 scrubbed (ips_redacted=False, custom_patterns=0)
+
+Forensic Checks (5-State Taxonomy):
+  - ingestion          [PASS]
+  - timestamps         [WARNING]
+  - correlation        [PASS]
+  - redaction          [PASS]
+  - root_cause         [FAIL]
+  - repo_mapping       [PASS]
+
+Suspect Lineup (3):
+  #1 [ROOT_CAUSE_CANDIDATE] (98%) Connection pool exhaustion: DB pool exhausted (max_connections=20) on postgres://billing:[REDACTED:DB_PASSWORD]@db.int
+     Lane: trace:trace-404-midnight | Service: billing-db | Receipts: C:\Users\himan\PycharmProjects\Here I make my Skills\log-and-disorder\log-and-disorder\examples\midnight-cascade\billing_otel.jsonl:1
+     Why:  Upstream resource exhaustion starved downstream workers before gateway errors surfaced.
+  #2 [ROOT_CAUSE_CANDIDATE] (85%) Unhandled Python exception: KeyError: 'settlement_currency'
+     Lane: trace:trace-404-midnight | Service: settlement-worker | Receipts: C:\Users\himan\PycharmProjects\Here I make my Skills\log-and-disorder\log-and-disorder\examples\midnight-cascade\worker.log:3
+     Why:  Unhandled application exception crashed the worker handler and left traceback receipts.
+     Repo: service_handler.py
+  #3 [DOWNSTREAM_CASCADE] (28%) Downstream 5xx/retry cascade (3x): retrying upstream billing worker attempt 1/2 after upstream reset
+     Lane: trace:trace-404-midnight | Service: api-gateway | Receipts: C:\Users\himan\PycharmProjects\Here I make my Skills\log-and-disorder\log-and-disorder\examples\midnight-cascade\gateway.jsonl:4, C:\Users\himan\PycharmProjects\Here I make my Skills\log-and-disorder\log-and-disorder\examples\midnight-cascade\gateway.jsonl:5, C:\Users\himan\PycharmProjects\Here I make my Skills\log-and-disorder\log-and-disorder\examples\midnight-cascade\billing_otel.jsonl:3
+     Why:  Downstream cascade (3 event(s)) triggered after upstream root fault in trace:trace-404-midnight; do not confuse retry/502 noise with the first domino.
+
+Trace & Request Swimlanes (strictly separated):
+  * trace:trace-404-midnight     events=8   peak=ERROR | clock_flags=MISSING_TZ
+
+Chronological Receipt Log (redacted):
+  [INFO    ] 2026-12-08T00:01:02.950000Z (naive-assumed-UTC) [MISSING_TZ] | trace:trace-404-midnight | api-gateway | POST /v1/checkout initiated by [REDACTED:EMAIL] Authorization: Bearer [REDACTED:BEARER_TOKEN] (C:\Users\himan\PycharmProjects\Here I make my Skills\log-and-disorder\log-and-disorder\examples\midnight-cascade\gateway.jsonl:2)
+  [ERROR   ] 2026-12-08T00:01:03.050000Z | trace:trace-404-midnight | billing-db | DB pool exhausted (max_connections=20) on postgres://billing:[REDACTED:DB_PASSWORD]@db.internal:5432/prod (C:\Users\himan\PycharmProjects\Here I make my Skills\log-and-disorder\log-and-disorder\examples\midnight-cascade\billing_otel.jsonl:1)
+  [INFO    ] 2026-12-08T00:01:03.110000Z | trace:trace-404-midnight | settlement-worker | trace_id=trace-404-midnight req_id=req-404 Connecting to postgres://billing:[REDACTED:DB_PASSWORD]@db.internal:5432/prod (C:\Users\himan\PycharmProjects\Here I make my Skills\log-and-disorder\log-and-disorder\examples\midnight-cascade\worker.log:1)
+  [ERROR   ] 2026-12-08T00:01:03.240000Z | trace:trace-404-midnight | settlement-worker | trace_id=trace-404-midnight req_id=req-404 Unhandled exception while settling checkout (C:\Users\himan\PycharmProjects\Here I make my Skills\log-and-disorder\log-and-disorder\examples\midnight-cascade\worker.log:2)
+  [ERROR   ] 2026-12-08T00:01:03.240000Z | trace:trace-404-midnight | settlement-worker | KeyError: 'settlement_currency' (C:\Users\himan\PycharmProjects\Here I make my Skills\log-and-disorder\log-and-disorder\examples\midnight-cascade\worker.log:3)
+             frame /srv/app/service_handler.py:15 in process_settlement -> REPO:service_handler.py
+             frame /srv/app/service_handler.py:10 in normalize_currency -> REPO:service_handler.py
+  [ERROR   ] 2026-12-08T00:01:03.620000Z | trace:trace-404-midnight | api-gateway | retrying upstream billing worker attempt 1/2 after upstream reset (C:\Users\himan\PycharmProjects\Here I make my Skills\log-and-disorder\log-and-disorder\examples\midnight-cascade\gateway.jsonl:4)
+  [ERROR   ] 2026-12-08T00:01:04.100000Z | trace:trace-404-midnight | api-gateway | 502 Bad Gateway from upstream worker for POST /v1/checkout (C:\Users\himan\PycharmProjects\Here I make my Skills\log-and-disorder\log-and-disorder\examples\midnight-cascade\gateway.jsonl:5)
+  [ERROR   ] 2026-12-08T00:01:04.500000Z | trace:trace-404-midnight | billing-proxy | Circuit breaker open for downstream gateway checkout (C:\Users\himan\PycharmProjects\Here I make my Skills\log-and-disorder\log-and-disorder\examples\midnight-cascade\billing_otel.jsonl:3)
+
+Redaction Coverage Limitations:
+  ! Regex scrubbing cannot detect arbitrary high-entropy secrets lacking known prefixes (sk-, ghp_, AKIA, eyJ) or key labels.
+  ! Base64-encoded, compressed, URL-escaped, or multi-line split credentials may evade pattern matching.
+  ! Unstructured personal names, phone numbers, and free-text PII without email syntax are not automatically scrubbed.
+  ! IPv4 addresses are preserved for host correlation unless --redact-ips is enabled.
+  ! No custom --redact-patterns supplied; organization-specific token prefixes require explicit patterns.
+
+Case Notes:
+  * At least one event had MISSING_TZ or CLOCK_SKEW_SUSPECTED; check clock badges before trusting order.
+  * Scrubbed 6 secret/PII token(s) in-memory; original files untouched.
+
+$ logcase demo --format html --output assets/incident-caseboard.html
+Wrote report to incident-caseboard.html

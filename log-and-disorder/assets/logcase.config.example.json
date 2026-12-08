@@ -1,0 +1,10 @@
+{
+  "max_lines": 5000,
+  "redact_ips": false,
+  "redact_patterns": [
+    "tok_internal_[A-Za-z0-9]{12,}"
+  ],
+  "format": "terminal",
+  "verbose": false,
+  "quiet": false
+}

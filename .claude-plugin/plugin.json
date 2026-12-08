@@ -1,0 +1,19 @@
+{
+  "name": "log-and-disorder",
+  "version": "0.1.0",
+  "description": "Correlate interleaved JSONL, OpenTelemetry, syslog/uvicorn/nginx logs, and Python tracebacks without mixing requests, flag clock uncertainty, scrub secrets locally, and rank root causes ahead of 502 cascades.",
+  "author": {
+    "name": "Himanshu Tripathi"
+  },
+  "repository": "https://github.com/himanshu5trpth/log-and-disorder",
+  "license": "MIT",
+  "keywords": [
+    "ai-agent-skill",
+    "log-analysis",
+    "incident-response",
+    "opentelemetry",
+    "pii-redaction",
+    "root-cause-analysis",
+    "logcase"
+  ]
+}
