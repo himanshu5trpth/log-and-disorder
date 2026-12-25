@@ -175,6 +175,40 @@ class LogcaseForensicsTests(unittest.TestCase):
         self.assertEqual(clean_rep.status, "PASS")
         self.assertEqual(clean_rep.suspects, [])
 
+    def test_timeline_window_keeps_uncertain_events(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "window.jsonl"
+            entries = [
+                ("2026-12-08T00:00:00Z", "before"),
+                ("2026-12-08T02:01:00+02:00", "start"),
+                ("2026-12-08T00:02:00Z", "end"),
+                ("2026-12-08T00:03:00Z", "after"),
+                ("2026-12-08T00:04:00", "zone unknown"),
+            ]
+            path.write_text("".join(
+                json.dumps({"timestamp": stamp, "level": "INFO", "message": message}) + "\n"
+                for stamp, message in entries
+            ), encoding="utf-8")
+            command = [sys.executable, str(LOGCASE_PY), "timeline", "--logs", str(path), "--format", "json"]
+            result = subprocess.run(
+                command + ["--since", "2026-12-08T00:01:00Z", "--until", "2026-12-08T00:02:00Z"],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            events = {event["message"]: event for event in json.loads(result.stdout)["events"]}
+            self.assertEqual(set(events), {"start", "end", "zone unknown"})
+            self.assertIn("MISSING_TZ", events["zone unknown"]["clock_flags"])
+
+            invalid_windows = [
+                ["--since", "2026-12-08T00:01:00"],
+                ["--since", "2026-12-08T00:02:00Z", "--until", "2026-12-08T00:01:00Z"],
+            ]
+            for flags in invalid_windows:
+                with self.subTest(flags=flags):
+                    result = subprocess.run(command + flags, capture_output=True, text=True, check=False)
+                    self.assertEqual(result.returncode, 2)
+                    self.assertIn("--since", result.stderr)
+
     def test_cli_flags_dry_run_fail_on_error_and_formats(self) -> None:
         # --version
         v = subprocess.run([sys.executable, str(LOGCASE_PY), "--version"], capture_output=True, text=True, check=False)
