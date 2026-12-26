@@ -137,7 +137,7 @@ logcase repro --logs examples/midnight-cascade/ --repo examples/midnight-cascade
 | Command | Purpose |
 | --- | --- |
 | `logcase ingest` | Stream multi-format logs read-only with `--max-lines` and exact `file:line` provenance |
-| `logcase timeline` | Normalize timestamps, flag `MISSING_TZ` and `CLOCK_SKEW_SUSPECTED`, and list swimlanes |
+| `logcase timeline` | Normalize timestamps, flag `MISSING_TZ` and `CLOCK_SKEW_SUSPECTED` and optionally filter by `--since` and `--until` |
 | `logcase trace [ID]` | Isolate events for one `trace_id`, `request_id`, or `correlation_id` without mixing traffic |
 | `logcase suspects` | Rank earliest root triggers ahead of downstream `502` and retry cascades |
 | `logcase redact` | Preview local secret and PII scrubbing alongside explicit coverage limitations |
@@ -146,6 +146,8 @@ logcase repro --logs examples/midnight-cascade/ --repo examples/midnight-cascade
 | `logcase demo` | Inspect the bundled `midnight-cascade` crash and verify the clean `healthy_run` control |
 | `logcase install-host HOST` | Install portable `/logcase` skill into `claude`, `antigravity`, `codex`, or `cursor` |
 | `logcase doctor` | Check Python 3.10+ runtime, stdlib modules, skill manifest, and bundled fixtures |
+
+`logcase timeline --since 2026-12-08T00:01:00Z --until 2026-12-08T00:02:00Z` uses inclusive bounds. Either bound can be omitted. Specify `Z` or an explicit offset on each bound. Events with missing timezones remain visible with `MISSING_TZ`, since their position relative to the window is uncertain.
 
 Supported flags: `--logs`, `--trace-id`, `--repo`, `--max-lines`, `--redact`, `--redact-ips`, `--redact-patterns`, `--fail-on-error`, `--config`, `--output`, `--format {terminal,json,markdown,html}`, `--verbose`, `--quiet`, `--dry-run`, `--help`, and `--version`.
 

@@ -181,18 +181,27 @@ def detect_clock_anomalies(events: list[LogEvent]) -> None:
                         e.clock_flags.append("CLOCK_SKEW_SUSPECTED")
 
 
-def correlate_timeline(events: Iterable[LogEvent]) -> tuple[list[LogEvent], dict[str, list[str]], str, str]:
+def correlate_timeline(
+    events: Iterable[LogEvent],
+    *,
+    since_ns: int | None = None,
+    until_ns: int | None = None,
+) -> tuple[list[LogEvent], dict[str, list[str]], str, str]:
     """Normalize timestamps, flag uncertainty, sort chronologically, and build trace swimlanes.
 
     Returns:
         (sorted_events, swimlanes, timestamps_status, correlation_status)
     """
-    ev_list = list(events)
-    for ev in ev_list:
+    ev_list = []
+    for ev in events:
         ts_utc, sort_ns, tz_status = parse_timestamp_utc(ev.timestamp_raw)
         ev.timestamp_utc = ts_utc
         ev.sort_epoch_ns = sort_ns
         ev.tz_status = tz_status
+        if tz_status == "EXPLICIT_TZ" and sort_ns is not None:
+            if (since_ns is not None and sort_ns < since_ns) or (until_ns is not None and sort_ns > until_ns):
+                continue
+        ev_list.append(ev)
 
     detect_clock_anomalies(ev_list)
 

@@ -8,6 +8,7 @@ import json
 import platform
 import shutil
 import sys
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -26,7 +27,7 @@ from engine.suspect_ranker import (
     render_markdown,
     render_terminal,
 )
-from engine.timeline_correlator import correlate_timeline, filter_events_by_trace
+from engine.timeline_correlator import correlate_timeline, filter_events_by_trace, parse_timestamp_utc
 
 
 def _find_examples_dir() -> Path | None:
@@ -170,6 +171,19 @@ def _add_common_flags(p: argparse.ArgumentParser, *, is_subparser: bool = False)
     p.add_argument("--dry-run", action="store_true", default=d(False), help="Preview actions without writing files to disk.")
 
 
+def _parse_utc_bound(value: str) -> int:
+    error = "expected an ISO-8601 datetime with Z or an explicit UTC offset"
+    candidate = value[:-1] + "+00:00" if value.endswith("Z") else value
+    try:
+        datetime.fromisoformat(candidate)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(error) from exc
+    _, ns, status = parse_timestamp_utc(value)
+    if status != "EXPLICIT_TZ" or ns is None:
+        raise argparse.ArgumentTypeError(error)
+    return ns
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog=ALIAS,
@@ -195,6 +209,9 @@ def build_parser() -> argparse.ArgumentParser:
         sp = sub.add_parser(name, help=help_text)
         sp.add_argument("targets", nargs="*", help="Optional positional log paths (or trace_id first for `trace`).")
         _add_common_flags(sp, is_subparser=True)
+        if name == "timeline":
+            sp.add_argument("--since", type=_parse_utc_bound, help="Inclusive ISO-8601 lower bound with a timezone.")
+            sp.add_argument("--until", type=_parse_utc_bound, help="Inclusive ISO-8601 upper bound with a timezone.")
 
     sp_demo = sub.add_parser("demo", help="Run offline midnight-cascade forensic demo.")
     _add_common_flags(sp_demo, is_subparser=True)
@@ -236,6 +253,8 @@ def _run_pipeline(
     redact_ips: bool,
     redact_patterns: list[str],
     include_repro: bool,
+    since_ns: int | None = None,
+    until_ns: int | None = None,
 ) -> LogcaseReport:
     if not log_inputs:
         raise ValueError("No log inputs supplied. Pass --logs <FILE|DIR> or run `logcase demo`.")
@@ -243,7 +262,9 @@ def _run_pipeline(
         raise ValueError("--max-lines must be a positive integer.")
 
     raw_events, sources, lines_read, truncated = ingest_logs(log_inputs, max_lines=max_lines)
-    sorted_events, swimlanes, ts_status, corr_status = correlate_timeline(raw_events)
+    sorted_events, swimlanes, ts_status, corr_status = correlate_timeline(
+        raw_events, since_ns=since_ns, until_ns=until_ns
+    )
 
     if trace_id:
         filtered = filter_events_by_trace(sorted_events, trace_id)
@@ -423,6 +444,10 @@ def main(argv: list[str] | None = None) -> int:
             cfg.get("redact_patterns")
         )
         include_repro = ns.command in ("repro", "report")
+        since_ns = getattr(ns, "since", None)
+        until_ns = getattr(ns, "until", None)
+        if since_ns is not None and until_ns is not None and since_ns > until_ns:
+            raise ValueError("--since must be at or before --until.")
 
         report = _run_pipeline(
             command=ns.command,
@@ -433,6 +458,8 @@ def main(argv: list[str] | None = None) -> int:
             redact_ips=redact_ips,
             redact_patterns=redact_patterns,
             include_repro=include_repro,
+            since_ns=since_ns,
+            until_ns=until_ns,
         )
     except (FileNotFoundError, ValueError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
